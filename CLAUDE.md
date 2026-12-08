@@ -136,6 +136,7 @@ than untapping, since removing a tap can orphan an installed package.
 | Languages & runtimes | `python@3` (replaces the system python), `node` (includes npm), `pnpm`, `r`, `gcc` (C, C++, Fortran), `go`, `rustup` (includes cargo, rustc), `cargo-deny` (checks a Rust project's licences and advisories) |
 | Python tooling | `uv` (fast Python package manager) |
 | EDA / hardware design | `icarus-verilog`, `yosys`, `sby` (SymbiYosys, the formal-verification front end for Yosys), `verilator`, `surfer` (waveform viewer for VCD, FST, GHW), `graphviz` |
+| OpenSTA and OpenROAD builds | `bazelisk`, `bison` (keg-only), `flex` (keg-only), `swig`, `tcl-tk@8` (keg-only), the prerequisites for compiling both programs from source |
 | RISC-V toolchain | `riscv64-elf-gcc` (bare-metal cross compiler), `dtc` (device tree compiler) |
 | Terminal utilities | `tree`, `fzf`, `jq`, `eza`, `zoxide`, `ripgrep`, `coreutils` (GNU `gls`, `gdate`, …), `wget`, `curl`, `bat`, `fd`, `htop`, `tlrc`, `dust`, `bottom` (the `btm` command), `hyperfine`, `difftastic` |
 | Media & audio | `ffmpeg` (transcode and mux), `espeak-ng` (speech synthesiser for narration scratch tracks) |
