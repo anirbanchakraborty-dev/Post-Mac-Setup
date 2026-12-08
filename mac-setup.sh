@@ -1083,6 +1083,7 @@ CASKS=(
     # Editors & IDEs
     visual-studio-code  # Code editor by Microsoft
     coteditor           # Lightweight plain-text editor for macOS
+    jetbrains-toolbox   # JetBrains Toolbox App (installs and updates PyCharm and the other JetBrains IDEs)
 
     # AI
     claude              # Anthropic Claude desktop app (GUI)

@@ -212,6 +212,8 @@ cask "font-poppins"
 cask "ghostty"
 # Vector graphics editor
 cask "inkscape"
+# JetBrains tools manager
+cask "jetbrains-toolbox"
 # Blocks all Keyboard and TouchBar input
 cask "keyboardcleantool"
 # Discover, download, and run local LLMs
