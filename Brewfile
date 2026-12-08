@@ -1,5 +1,8 @@
 # Brewfile - a `brew bundle dump` of the reference Mac (Darwin arm64),
-# regenerated 2026-10-25. Restore with `brew bundle install`.
+# regenerated 2026-10-25, with bazelisk, bison, flex, swig and tcl-tk@8, all
+# installed on 2026-12-07, added by hand from `brew info` because a dump could
+# not run in the sandbox this edit was made in. Restore with
+# `brew bundle install`.
 #
 # Regenerate with plain `brew bundle dump --force`. Do NOT pass --describe:
 # Homebrew 6.x disabled that switch outright, because emitting the one-line
@@ -45,8 +48,12 @@ brew "bash"
 brew "bash-language-server"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
+# User-friendly launcher for Bazel
+brew "bazelisk"
 # TUI for managing Homebrew, Flatpak, and Mac App Store packages
 brew "bbrew"
+# Parser generator
+brew "bison"
 # Yet another cross-platform graphical process/system monitor
 brew "bottom"
 # Cargo plugin for linting your dependencies
@@ -81,6 +88,8 @@ brew "eza"
 brew "fd"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
+# Fast Lexical Analyzer, generates Scanners (tokenizers)
+brew "flex"
 # Real-time software synthesizer based on the SoundFont 2 specs
 brew "fluid-synth"
 # Command-line fuzzy finder written in Go
@@ -163,8 +172,12 @@ brew "shfmt"
 brew "stylua"
 # Waveform viewer, supporting VCD, FST, or GHW format
 brew "surfer"
+# Generate scripting interfaces to C/C++ code
+brew "swig"
 # TOML toolkit written in Rust
 brew "taplo"
+# Tool Command Language
+brew "tcl-tk@8"
 # Official tldr client written in Rust
 brew "tlrc"
 # Display directories as trees (with optional color/HTML output)

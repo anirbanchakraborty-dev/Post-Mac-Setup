@@ -929,6 +929,18 @@ FORMULAE=(
     surfer              # Waveform viewer (VCD, FST, GHW)
     graphviz            # Graph visualization (dot, neato, etc.)
 
+    # Build prerequisites for compiling OpenSTA and OpenROAD from source. Bison
+    # and flex are keg-only because macOS ships its own copies (bison 2.3 and
+    # flex 2.6.4), and tcl-tk@8 is keg-only because it is a versioned formula,
+    # so none of the three is on PATH. A build reaches the Homebrew copy through
+    # its own flags or PATH, the way llvm is reached, rather than by shadowing
+    # the system tool for every other build.
+    bazelisk            # Bazel launcher, picks the Bazel version a project pins
+    bison               # Parser generator (keg-only)
+    flex                # Lexer generator (keg-only)
+    swig                # Generates scripting-language bindings for C and C++ code
+    tcl-tk@8            # Tcl/Tk 8.6 (keg-only)
+
     # RISC-V toolchain (for the CPU-design-from-scratch project)
     riscv64-elf-gcc     # Bare-metal RISC-V cross compiler (riscv64-elf target)
     dtc                 # Device tree compiler
