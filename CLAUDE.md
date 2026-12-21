@@ -135,9 +135,9 @@ than untapping, since removing a tap can orphan an installed package.
 | Version control | `git` (replaces the system git), `git-lfs`, `gh` (GitHub CLI), `git-filter-repo` (rewrite history, purge files, rewrite authors) |
 | Languages & runtimes | `python@3` (replaces the system python), `node` (includes npm), `pnpm`, `r`, `gcc` (C, C++, Fortran), `go`, `rustup` (includes cargo, rustc), `cargo-deny` (checks a Rust project's licences and advisories) |
 | Python tooling | `uv` (fast Python package manager) |
-| EDA / hardware design | `icarus-verilog`, `yosys`, `sby` (SymbiYosys, the formal-verification front end for Yosys), `verilator`, `surfer` (waveform viewer for VCD, FST, GHW), `graphviz` |
-| OpenSTA and OpenROAD builds | `bazelisk`, `bison` (keg-only), `flex` (keg-only), `swig`, `tcl-tk@8` (keg-only), the prerequisites for compiling both programs from source |
-| RISC-V toolchain | `riscv64-elf-gcc` (bare-metal cross compiler), `dtc` (device tree compiler) |
+| EDA / hardware design | `icarus-verilog`, `yosys`, `sby` (SymbiYosys, the formal-verification front end for Yosys), `verilator`, `sv2v` (SystemVerilog to Verilog converter, so Yosys can read whole SystemVerilog cores), `surfer` (waveform viewer for VCD, FST, GHW), `graphviz` |
+| OpenSTA and OpenROAD builds | `bazelisk`, `bison` (keg-only), `flex` (keg-only), `swig`, `tcl-tk@8` (keg-only), `make` (GNU Make 4.x, installed as `gmake` because macOS ships make 3.81), the prerequisites for compiling both programs from source |
+| RISC-V toolchain | `riscv64-elf-gcc` (bare-metal cross compiler), `dtc` (device tree compiler), `boost` (C++ libraries that Spike, the RISC-V reference simulator, builds against) |
 | Terminal utilities | `tree`, `fzf`, `jq`, `eza`, `zoxide`, `ripgrep`, `coreutils` (GNU `gls`, `gdate`, …), `wget`, `curl`, `bat`, `fd`, `htop`, `tlrc`, `dust`, `bottom` (the `btm` command), `hyperfine`, `difftastic` |
 | Media & audio | `ffmpeg` (transcode and mux), `espeak-ng` (speech synthesiser for narration scratch tracks) |
 | Music notation & playback | `lilypond` (engraves scores from plain-text source), `fluid-synth` (SoundFont synthesiser that plays MIDI back as audio) |
@@ -167,8 +167,8 @@ so a bare machine would never get it. It is declared now.
 
 | Category | Packages |
 |---|---|
-| Editors & IDEs | `visual-studio-code`, `coteditor` |
-| AI | `claude` (desktop app), `claude-code` (terminal CLI), `lm-studio` (run local models offline) |
+| Editors & IDEs | `visual-studio-code`, `coteditor`, `jetbrains-toolbox` |
+| AI | `claude` (desktop app), `claude-code` (terminal CLI), `claude-duet` (agent desktop app, installed as Claude Duet.app), `perplexity` (desktop app), `lm-studio` (run local models offline) |
 | Productivity | `microsoft-office`, `setapp` |
 | LaTeX | `mactex` (full TeX Live, ~5 GB), `texifier`, `skim` (PDF viewer with SyncTeX support) |
 | Research & graphics | `zotero`, `inkscape` |
@@ -239,7 +239,12 @@ reports what Homebrew *believes*. Dragging an app to the Trash instead of runnin
 brew keeps listing it and the script reported "already installed" for an app that
 was gone. For casks that ship an `.app`, `batch_install` resolves the artifact
 names from one `brew info --json=v2` call and confirms the bundle exists in
-`/Applications` or `~/Applications` before believing the record. A cask with no
+`/Applications` or `~/Applications` before believing the record. An `app`
+artifact can rename the bundle as it installs: `claude-duet`'s is
+`["Aibo.app", {"target": "Claude Duet.app"}]`, and the jq filter reduces each
+such object to its `target`. Until 2026-12-21 jq stopped with an error at that
+object and every cask after it went unchecked, so keep the object branch when
+editing the filter. A cask with no
 `app` artifact (the Nerd Fonts, pkg-based installs like `nx-studio`) has
 nothing to verify and is left alone. A missing bundle is
 repaired with `brew reinstall --cask`, because a plain `brew install --cask`
