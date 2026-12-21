@@ -54,6 +54,8 @@ brew "bazelisk"
 brew "bbrew"
 # Parser generator
 brew "bison"
+# Collection of portable C++ source libraries
+brew "boost"
 # Yet another cross-platform graphical process/system monitor
 brew "bottom"
 # Cargo plugin for linting your dependencies
@@ -132,6 +134,8 @@ brew "lilypond"
 brew "llvm"
 # Language Server for the Lua language
 brew "lua-language-server"
+# Utility for directing compilation
+brew "make"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # RSS/Atom feed reader for text terminals
@@ -172,6 +176,8 @@ brew "shfmt"
 brew "stylua"
 # Waveform viewer, supporting VCD, FST, or GHW format
 brew "surfer"
+# SystemVerilog to Verilog conversion
+brew "sv2v"
 # Generate scripting interfaces to C/C++ code
 brew "swig"
 # TOML toolkit written in Rust
@@ -206,6 +212,8 @@ cask "blip"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code"
+# Anthropic's AI agent desktop app
+cask "claude-duet"
 # Plain-text editor for web pages, program source codes and more
 cask "coteditor"
 # Focusrite interface controller for devices of the 4th generation and newer
@@ -241,6 +249,8 @@ cask "microsoft-office"
 cask "musescore"
 # Nikon suite for viewing, processing, and editing photos and videos
 cask "nx-studio"
+# AI-powered answer engine with Personal Computer agent
+cask "perplexity"
 # Collection of apps available by subscription
 cask "setapp"
 # PDF reader and note-taking application

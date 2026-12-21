@@ -300,6 +300,12 @@ batch_install() {
     # believing the record. One `brew info --json=v2` covers the whole list.
     # Casks with no app artifact -- the Nerd Fonts, pkg-based installs like
     # nx-studio -- have nothing to check here and are left alone.
+    #
+    # An app artifact can rename the bundle as it installs: claude-duet's is
+    # ["Aibo.app", {"target": "Claude Duet.app"}], and only the target lands in
+    # /Applications. Each object is therefore reduced to its target. Joining
+    # the raw entries made jq stop at the object, so every cask after
+    # claude-duet went unchecked, measured 2026-12-21.
     local to_reinstall=()
     if [[ "$kind" == "cask" && ${#claimed[@]} -gt 0 ]] && command -v jq >/dev/null 2>&1; then
         local cask_json app_line token apps found app
@@ -323,7 +329,8 @@ batch_install() {
                     to_reinstall+=("$token")
                 fi
             done < <(printf '%s' "$cask_json" | jq -r '
-                .casks[] | [.token, ([.artifacts[]? | objects | .app? // empty | .[]?] | join("|"))] | @tsv' 2>/dev/null)
+                .casks[] | [.token, ([.artifacts[]? | objects | .app? // empty | .[]?
+                    | if type == "object" then .target // empty else . end] | join("|"))] | @tsv' 2>/dev/null)
         fi
     fi
 
@@ -926,6 +933,7 @@ FORMULAE=(
     yosys               # Verilog RTL synthesis
     sby                 # SymbiYosys - formal verification front-end for Yosys
     verilator           # Verilog/SystemVerilog simulator
+    sv2v                # SystemVerilog to Verilog converter, so Yosys can read whole SystemVerilog cores
     surfer              # Waveform viewer (VCD, FST, GHW)
     graphviz            # Graph visualization (dot, neato, etc.)
 
@@ -940,10 +948,12 @@ FORMULAE=(
     flex                # Lexer generator (keg-only)
     swig                # Generates scripting-language bindings for C and C++ code
     tcl-tk@8            # Tcl/Tk 8.6 (keg-only)
+    make                # GNU Make 4.x, installed as gmake because macOS ships make 3.81
 
     # RISC-V toolchain (for the CPU-design-from-scratch project)
     riscv64-elf-gcc     # Bare-metal RISC-V cross compiler (riscv64-elf target)
     dtc                 # Device tree compiler
+    boost               # C++ libraries that Spike, the RISC-V reference simulator, builds against
 
     # Media & audio (Manim narration pipeline)
     ffmpeg              # Audio/video transcode and mux
@@ -1100,6 +1110,8 @@ CASKS=(
     # AI
     claude              # Anthropic Claude desktop app (GUI)
     claude-code         # Anthropic Claude Code (terminal CLI assistant)
+    claude-duet         # Anthropic Claude Duet, the AI agent desktop app (installs as Claude Duet.app)
+    perplexity          # Perplexity desktop app (AI answer engine)
     lm-studio           # Local LLM runner (discover, download, run models offline)
 
     # Productivity
