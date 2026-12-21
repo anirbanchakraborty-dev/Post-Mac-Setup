@@ -6,7 +6,7 @@
 
 </div>
 
-A single, idempotent Bash script that takes a Mac from a fresh install to a working development environment: Homebrew, 82 command-line tools, 23 GUI apps and 11 fonts, a configured zsh and Neovim, and a handful of macOS defaults. It is one file with no dependencies, and rerunning it is safe.
+A single, idempotent Bash script that takes a Mac from a fresh install to a working development environment: Homebrew, 85 command-line tools, 25 GUI apps and 11 fonts, a configured zsh and Neovim, and a handful of macOS defaults. It is one file with no dependencies, and rerunning it is safe.
 
 The script is deliberately self-contained. Everything it needs to bootstrap a machine that has nothing on it — no Homebrew, no Xcode Command Line Tools, no `git` identity — is in `mac-setup.sh` itself.
 
@@ -91,7 +91,7 @@ Rerunning is the normal case, not a recovery path. Already-installed packages ar
 
 Two detection details are worth knowing because they are where naive "is it installed?" checks go wrong.
 
-**GUI apps are verified on disk, not just in Homebrew's records.** `brew list --cask` reports what Homebrew believes. Drag an app to the Trash instead of running `brew uninstall --cask` and the Caskroom entry survives, so Homebrew keeps listing an app that is gone. For casks that ship an `.app`, the script resolves the artifact names and confirms the bundle exists in `/Applications` or `~/Applications` before believing the record, and repairs a missing one with `brew reinstall --cask` (a plain install refuses a cask Homebrew still thinks it has). Casks with no app artifact — CLI tools, fonts, `.pkg`-based installs — have nothing to check and are left alone. `--dry-run` performs the same check and tells you what it would repair.
+**GUI apps are verified on disk, not just in Homebrew's records.** `brew list --cask` reports what Homebrew believes. Drag an app to the Trash instead of running `brew uninstall --cask` and the Caskroom entry survives, so Homebrew keeps listing an app that is gone. For casks that ship an `.app`, the script resolves the artifact names and confirms the bundle exists in `/Applications` or `~/Applications` before believing the record, and repairs a missing one with `brew reinstall --cask` (a plain install refuses a cask Homebrew still thinks it has). A cask can rename its app as it installs it, as `claude-duet` turns `Aibo.app` into `Claude Duet.app`, and the check looks for the installed name. Casks with no app artifact — CLI tools, fonts, `.pkg`-based installs — have nothing to check and are left alone. `--dry-run` performs the same check and tells you what it would repair.
 
 **Aliases and versioned names are resolved before anything is called missing.** `brew list --formula` prints the resolved name, such as `python@3.14`, while the package list declares the stable alias `python@3`. An exact-match check never finds it and reports a reinstall of something already present on every single run. The script settles it with one `brew info --json=v2` query over the apparent misses, keyed off the authoritative `.installed` field.
 
@@ -99,7 +99,7 @@ Two detection details are worth knowing because they are where naive "is it inst
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anirbanchakraborty-dev/anirbanchakraborty-dev/output/repo-post-mac-setup-packages-dark.svg"><img alt="Bar chart of what the script installs: the Homebrew formulae and casks by category, counted from the tables below and checked against the Brewfile. The tables below hold every package by name." src="https://raw.githubusercontent.com/anirbanchakraborty-dev/anirbanchakraborty-dev/output/repo-post-mac-setup-packages-light.svg" width="100%"></picture>
 
-### CLI tools (82 formulae)
+### CLI tools (85 formulae)
 
 | Category | Packages |
 |---|---|
@@ -107,9 +107,9 @@ Two detection details are worth knowing because they are where naive "is it inst
 | Version control | `git`, `git-lfs`, `gh`, `git-filter-repo` |
 | Languages and runtimes | `python@3`, `node`, `pnpm`, `r`, `octave`, `gcc`, `go`, `rustup`, `cargo-deny` |
 | Python tooling | `uv` |
-| EDA / hardware design | `icarus-verilog`, `yosys`, `sby`, `verilator`, `surfer`, `graphviz` |
-| OpenSTA and OpenROAD builds | `bazelisk`, `bison`, `flex`, `swig`, `tcl-tk@8` |
-| RISC-V toolchain | `riscv64-elf-gcc`, `dtc` |
+| EDA / hardware design | `icarus-verilog`, `yosys`, `sby`, `verilator`, `sv2v`, `surfer`, `graphviz` |
+| OpenSTA and OpenROAD builds | `bazelisk`, `bison`, `flex`, `swig`, `tcl-tk@8`, `make` |
+| RISC-V toolchain | `riscv64-elf-gcc`, `dtc`, `boost` |
 | Terminal utilities | `tree`, `fzf`, `jq`, `eza`, `zoxide`, `ripgrep`, `coreutils`, `wget`, `curl`, `bat`, `fd`, `htop`, `tlrc`, `dust`, `bottom`, `hyperfine`, `difftastic` |
 | Media and audio | `ffmpeg`, `espeak-ng` |
 | Music notation and playback | `lilypond`, `fluid-synth` |
@@ -121,16 +121,16 @@ Two detection details are worth knowing because they are where naive "is it inst
 | Neovim | `neovim`, `stylua`, `tree-sitter-cli`, `lazygit`, `newsboat`, `imagemagick` |
 | Homebrew TUI | `bbrew` |
 
-`sby` is the SymbiYosys formal-verification front end for Yosys, `surfer` is a waveform viewer, and `tlrc` provides the `tldr` command (the `tldr` formula itself was disabled upstream on 2025-10-24). `poppler` is there for `pdftotext` and friends, `pkgconf` supplies the `pkg-config` command that build scripts use to find C libraries, and `ffmpeg` with `espeak-ng` back an audio narration pipeline. `lilypond` typesets sheet music from a plain-text source file, and `fluid-synth` is a synthesiser that plays MIDI back as audio through a SoundFont, a file of recorded instrument samples. Note that `gcc` is installed but is deliberately not put ahead of the system compiler; see the shell section below. The five OpenSTA and OpenROAD entries are the prerequisites for compiling both programs from source: `bazelisk` launches the Bazel version a project pins, `bison` and `flex` generate parsers and lexers, `swig` generates scripting-language bindings for C and C++ code, and `tcl-tk@8` is Tcl/Tk 8.6. `bison`, `flex` and `tcl-tk@8` are keg-only, so none of the three is put on `PATH`: macOS ships its own `bison` (2.3) and `flex`, and `tcl-tk@8` is a versioned formula beside the current `tcl-tk`. A build reaches the Homebrew copy through its own flags, the way `llvm` is reached, rather than by replacing the system tool for every other build.
+`sby` is the SymbiYosys formal-verification front end for Yosys, `surfer` is a waveform viewer, and `tlrc` provides the `tldr` command (the `tldr` formula itself was disabled upstream on 2025-10-24). `poppler` is there for `pdftotext` and friends, `pkgconf` supplies the `pkg-config` command that build scripts use to find C libraries, and `ffmpeg` with `espeak-ng` back an audio narration pipeline. `lilypond` typesets sheet music from a plain-text source file, and `fluid-synth` is a synthesiser that plays MIDI back as audio through a SoundFont, a file of recorded instrument samples. Note that `gcc` is installed but is deliberately not put ahead of the system compiler; see the shell section below. The six OpenSTA and OpenROAD entries are the prerequisites for compiling both programs from source: `bazelisk` launches the Bazel version a project pins, `bison` and `flex` generate parsers and lexers, `swig` generates scripting-language bindings for C and C++ code, `tcl-tk@8` is Tcl/Tk 8.6, and `make` is GNU Make 4.x, which Homebrew installs as `gmake` because macOS ships make 3.81. `bison`, `flex` and `tcl-tk@8` are keg-only, so none of the three is put on `PATH`: macOS ships its own `bison` (2.3) and `flex`, and `tcl-tk@8` is a versioned formula beside the current `tcl-tk`. A build reaches the Homebrew copy through its own flags, the way `llvm` is reached, rather than by replacing the system tool for every other build. `sv2v` converts SystemVerilog to Verilog, because Yosys reads only a small subset of SystemVerilog and a whole core written in it has to be converted first, and `boost` is the collection of C++ libraries that Spike, the RISC-V reference simulator, builds against.
 
 The language-server block exists for the editor described under [The Editor](#the-editor) rather than for the shell, and a few entries are not obvious. `shellcheck` is listed because `bash-language-server` shells out to it and reports almost nothing when it is absent, which looks like a working server rather than a missing dependency. `dotnet` is here for the SDK, which carries the `dotnet tool` installer the next section uses, not because anything builds C# on this machine. The servers for LaTeX, Markdown and CMake, and the grammar checker, are not here at all: the editor installs those itself through Mason, its own package manager. Two runtimes are deliberately absent from the list: `elixir` and `ruby` each arrive as a runtime dependency of the language server above it, so a bare machine gets both without being asked, and Homebrew does not mark a dependency as installed on request.
 
-### GUI apps and fonts (34 casks)
+### GUI apps and fonts (36 casks)
 
 | Category | Casks |
 |---|---|
 | Editors and IDEs | `visual-studio-code`, `coteditor`, `jetbrains-toolbox` |
-| AI | `claude`, `claude-code`, `lm-studio` |
+| AI | `claude`, `claude-code`, `claude-duet`, `perplexity`, `lm-studio` |
 | Productivity | `microsoft-office`, `setapp` |
 | LaTeX | `mactex`, `texifier`, `skim` |
 | Research and graphics | `zotero`, `inkscape` |
