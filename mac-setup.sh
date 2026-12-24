@@ -935,6 +935,12 @@ FORMULAE=(
     verilator           # Verilog/SystemVerilog simulator
     sv2v                # SystemVerilog to Verilog converter, so Yosys can read whole SystemVerilog cores
     surfer              # Waveform viewer (VCD, FST, GHW)
+    nvc                 # VHDL compiler and simulator
+    icestorm            # Lattice iCE40 bitstream tools (icepack, icetime)
+    nextpnr-ice40       # Place and route for iCE40, with a timing report
+    yices2              # SMT solver for SymbiYosys
+    bitwuzla            # SMT solver for SymbiYosys, for bit-vector problems
+    gawk                # GNU awk, which MCY's example scripts call by name (see Extras)
     graphviz            # Graph visualization (dot, neato, etc.)
 
     # Build prerequisites for compiling OpenSTA and OpenROAD from source. Bison
@@ -1304,10 +1310,13 @@ fi
 
 # ──────────────────────────────────────────────────────────────────
 # EXTRAS - Direct downloads (installed from the publisher, not Homebrew)
-# Two shapes live here. A vendor .pkg run through `installer` (Microsoft
+# Four shapes live here. A vendor .pkg run through `installer` (Microsoft
 # Edge, where the cask just wraps the same .pkg but adds an extra layer of
-# staleness), and a release tarball whose binaries are copied into
-# ~/.local/bin (Verible, which has no working Homebrew source at all).
+# staleness), a release tarball whose binaries are copied into
+# ~/.local/bin (Verible, which has no working Homebrew source at all), a
+# release tarball kept whole behind a launcher (GHDL, which needs its own
+# libraries beside it), and Python source pinned to one commit (MCY, which
+# publishes no release).
 # ─────────────────────────────────────────────────────────────────────
 section "Installing Extras (Direct Downloads)"
 
@@ -1394,6 +1403,111 @@ else
     else
         warn "Could not resolve a verible macOS release asset - verible not installed"
         FAILED_ITEMS+=("Verible (no macOS release asset resolved)")
+    fi
+
+    # GHDL - VHDL compiler and simulator, from the project's own release.
+    # Homebrew disabled the ghdl cask on 2026-09-01 because the binary fails
+    # its Gatekeeper check: it is signed ad hoc rather than with an Apple
+    # Developer ID. A file fetched with curl carries no quarantine mark, so it
+    # runs without any security setting being changed. The archive is checked
+    # against the SHA-256 GitHub publishes for it. The tree stays whole,
+    # because ghdl looks for its VHDL libraries beside its own binary.
+    GHDL_HOME="$HOME/.local/share/ghdl"
+    GHDL_BIN="$HOME/.local/bin/ghdl"
+    GHDL_INSTALLED="" GHDL_LATEST="" GHDL_URL="" GHDL_SHA=""
+    if [ -x "$GHDL_BIN" ]; then
+        GHDL_INSTALLED="$("$GHDL_BIN" --version 2>/dev/null | awk 'NR==1 {print $2}' || true)"
+    fi
+    if [ "$HOST_ARCH" != "arm64" ]; then
+        info "GHDL publishes no Intel Mac build - skipping"
+    elif ! command -v jq >/dev/null 2>&1; then
+        warn "jq not available - cannot query the GHDL release API"
+        FAILED_ITEMS+=("GHDL (jq missing)")
+    else
+        GHDL_JSON="$(curl -fsSL --max-time 20 "https://api.github.com/repos/ghdl/ghdl/releases/latest" 2>/dev/null || true)"
+        GHDL_LATEST="$(printf '%s' "$GHDL_JSON" | jq -r '.tag_name // empty | ltrimstr("v")' 2>/dev/null || true)"
+        # Each build names the macOS it was made on. Take the newest one that
+        # is not newer than this Mac.
+        GHDL_ASSET="$(printf '%s' "$GHDL_JSON" | jq -r --argjson os "$(sw_vers -productVersion | cut -d. -f1)" '
+            [.assets[]
+             | (.name | capture("^ghdl-llvm-[0-9.]+-macos(?<v>[0-9]+)-aarch64\\.tar\\.gz$")) as $m
+             | {v: ($m.v | tonumber), url: .browser_download_url, sha: ((.digest // "") | ltrimstr("sha256:"))}
+             | select(.v <= $os)]
+            | sort_by(.v) | last // empty | "\(.url) \(.sha)"' 2>/dev/null || true)"
+        GHDL_URL="${GHDL_ASSET%% *}"
+        GHDL_SHA="${GHDL_ASSET##* }"
+
+        if [ -n "$GHDL_INSTALLED" ] && [ "$GHDL_INSTALLED" = "$GHDL_LATEST" ]; then
+            success "GHDL (already installed, $GHDL_INSTALLED up to date)"
+            (( SKIPPED_COUNT++ )) || true
+        elif [ -n "$GHDL_INSTALLED" ] && [ -z "$GHDL_LATEST" ]; then
+            info "Could not reach the GHDL release API - keeping the installed $GHDL_INSTALLED"
+            (( SKIPPED_COUNT++ )) || true
+        elif [ -z "$GHDL_URL" ] || [ -z "$GHDL_SHA" ]; then
+            warn "Could not resolve a GHDL macOS build with a checksum - GHDL not installed"
+            FAILED_ITEMS+=("GHDL (no macOS release asset resolved)")
+        elif $DRY_RUN; then
+            info "[DRY RUN] Would install GHDL $GHDL_LATEST from $GHDL_URL"
+        else
+            info "Installing GHDL $GHDL_LATEST"
+            GHDL_TMP="$(mktemp -d)"
+            mkdir -p "$GHDL_TMP/tree" "$HOME/.local/share" "$HOME/.local/bin"
+            if curl -fsSL --retry 3 -o "$GHDL_TMP/ghdl.tar.gz" "$GHDL_URL" \
+                && printf '%s  %s\n' "$GHDL_SHA" "$GHDL_TMP/ghdl.tar.gz" | shasum -a 256 -c - >/dev/null \
+                && tar -xzf "$GHDL_TMP/ghdl.tar.gz" -C "$GHDL_TMP/tree" --strip-components 1 \
+                && "$GHDL_TMP/tree/bin/ghdl" --version >/dev/null 2>&1 \
+                && rm -rf "$GHDL_HOME" \
+                && mv "$GHDL_TMP/tree" "$GHDL_HOME" \
+                && printf '#!/bin/sh\nexec "$HOME/.local/share/ghdl/bin/ghdl" "$@"\n' > "$GHDL_BIN" \
+                && chmod 755 "$GHDL_BIN"; then
+                success "GHDL $GHDL_LATEST"
+                (( INSTALLED_COUNT++ )) || true
+            else
+                warn "GHDL failed to download, match its checksum or run"
+                FAILED_ITEMS+=("GHDL (install)")
+            fi
+            rm -rf "$GHDL_TMP"
+        fi
+    fi
+
+    # MCY - mutation coverage with Yosys. Not in Homebrew, and the project
+    # publishes no release, so the source is pinned to the commit tested here;
+    # change MCY_COMMIT to move it. Only the command line and the web
+    # dashboard are installed, not the Qt window. Both are Python, run from an
+    # environment of their own on a uv-managed Python.
+    MCY_COMMIT="5a2cad0cbefceb7f23051c08348bd23128fd1046"
+    MCY_HOME="$HOME/.local/share/mcy"
+    if [ -x "$HOME/.local/bin/mcy" ] && [ "$(cat "$MCY_HOME/commit" 2>/dev/null || true)" = "$MCY_COMMIT" ]; then
+        success "MCY (already installed at ${MCY_COMMIT:0:8})"
+        (( SKIPPED_COUNT++ )) || true
+    elif $DRY_RUN; then
+        info "[DRY RUN] Would install MCY at ${MCY_COMMIT:0:8} from github.com/YosysHQ/mcy"
+    elif ! command -v uv >/dev/null 2>&1; then
+        warn "uv not found - MCY not installed"
+        FAILED_ITEMS+=("MCY (uv missing)")
+    else
+        info "Installing MCY at ${MCY_COMMIT:0:8}"
+        MCY_TMP="$(mktemp -d)"
+        mkdir -p "$MCY_TMP/src" "$HOME/.local/share" "$HOME/.local/bin"
+        if curl -fsSL --retry 3 -o "$MCY_TMP/mcy.tar.gz" "https://github.com/YosysHQ/mcy/archive/$MCY_COMMIT.tar.gz" \
+            && tar -xzf "$MCY_TMP/mcy.tar.gz" -C "$MCY_TMP/src" --strip-components 1 \
+            && rm -rf "$MCY_HOME" \
+            && mkdir -p "$MCY_HOME" \
+            && cp -R "$MCY_TMP/src/dash" "$MCY_TMP/src/scripts" "$MCY_HOME/" \
+            && uv venv --quiet --managed-python "$MCY_HOME/venv" \
+            && uv pip install --quiet --python "$MCY_HOME/venv/bin/python" click flask \
+            && { printf '#!%s\n' "$MCY_HOME/venv/bin/python"; tail -n +2 "$MCY_TMP/src/mcy.py"; } > "$HOME/.local/bin/mcy" \
+            && { printf '#!%s\n' "$MCY_HOME/venv/bin/python"; tail -n +2 "$MCY_TMP/src/mcy-dash.py"; } > "$HOME/.local/bin/mcy-dash" \
+            && chmod 755 "$HOME/.local/bin/mcy" "$HOME/.local/bin/mcy-dash" \
+            && "$HOME/.local/bin/mcy" --help >/dev/null 2>&1; then
+            printf '%s\n' "$MCY_COMMIT" > "$MCY_HOME/commit"
+            success "MCY ${MCY_COMMIT:0:8}"
+            (( INSTALLED_COUNT++ )) || true
+        else
+            warn "MCY failed to download or run"
+            FAILED_ITEMS+=("MCY (install)")
+        fi
+        rm -rf "$MCY_TMP"
     fi
 
     # Microsoft Edge - fetched from Microsoft's EdgeUpdates JSON API, which

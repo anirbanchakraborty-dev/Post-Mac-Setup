@@ -34,10 +34,12 @@ is actually on the machine rather than what the package lists say should be.
    `uv tool install`, each skipped when it is already in `uv tool list`.
    Depends on `uv` from the formulae step.
 8. **Extras (direct downloads)** — software fetched straight from the publisher
-   rather than through Homebrew, in two shapes: a vendor `.pkg` run through
-   `installer` (Microsoft Edge, via `install_pkg_from_url`), and a release
+   rather than through Homebrew, in four shapes: a vendor `.pkg` run through
+   `installer` (Microsoft Edge, via `install_pkg_from_url`), a release
    tarball whose binaries are copied into `~/.local/bin` (Verible, via
-   `install_binaries_from_tarball`).
+   `install_binaries_from_tarball`), a release tarball checked against its
+   SHA-256 and kept whole behind a launcher (GHDL), and Python source pinned
+   to one commit (MCY).
 9. **Post-install** — Homebrew bash and zsh into `/etc/shells` and `chsh` to the
    Homebrew zsh, `git lfs install`, interactive Git identity plus non-clobbering
    defaults, an optional GitHub CLI step, the Rust toolchain, fzf key bindings (its installer runs with `--no-update-rc`, because the Oh My Zsh `fzf` plugin is what loads them), a

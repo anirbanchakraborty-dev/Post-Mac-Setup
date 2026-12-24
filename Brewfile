@@ -54,6 +54,8 @@ brew "bazelisk"
 brew "bbrew"
 # Parser generator
 brew "bison"
+# SMT solver for bit-vectors, floating-points, arrays and uninterpreted functions
+brew "bitwuzla"
 # Collection of portable C++ source libraries
 brew "boost"
 # Yet another cross-platform graphical process/system monitor
@@ -96,6 +98,8 @@ brew "flex"
 brew "fluid-synth"
 # Command-line fuzzy finder written in Go
 brew "fzf"
+# GNU awk utility
+brew "gawk"
 # GitHub command-line tool
 brew "gh"
 # Interpreter for PostScript and PDF
@@ -118,6 +122,8 @@ brew "htop"
 brew "hyperfine"
 # Verilog simulation and synthesis tool
 brew "icarus-verilog"
+# Tools for analyzing and creating Lattice iCE40 FPGA bitstream files
+brew "icestorm"
 # Tools and libraries to manipulate images in select formats
 brew "imagemagick"
 # Interpreted, interactive, object-oriented programming language
@@ -140,6 +146,10 @@ brew "make"
 brew "neovim"
 # RSS/Atom feed reader for text terminals
 brew "newsboat"
+# Portable FPGA place and route tool for Lattice iCE40
+brew "nextpnr-ice40"
+# VHDL compiler and simulator
+brew "nvc"
 # High-level interpreted language for numerical computing
 brew "octave"
 # Swiss-army knife of markup format conversion
@@ -202,6 +212,8 @@ brew "vscode-langservers-extracted"
 brew "wget"
 # Language Server for Yaml Files
 brew "yaml-language-server"
+# Yices SMT Solver
+brew "yices2"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # UNIX shell (command interpreter)
