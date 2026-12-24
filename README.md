@@ -6,7 +6,7 @@
 
 </div>
 
-A single, idempotent Bash script that takes a Mac from a fresh install to a working development environment: Homebrew, 85 command-line tools, 25 GUI apps and 11 fonts, a configured zsh and Neovim, and a handful of macOS defaults. It is one file with no dependencies, and rerunning it is safe.
+A single, idempotent Bash script that takes a Mac from a fresh install to a working development environment: Homebrew, 91 command-line tools, 25 GUI apps and 11 fonts, a configured zsh and Neovim, and a handful of macOS defaults. It is one file with no dependencies, and rerunning it is safe.
 
 The script is deliberately self-contained. Everything it needs to bootstrap a machine that has nothing on it — no Homebrew, no Xcode Command Line Tools, no `git` identity — is in `mac-setup.sh` itself.
 
@@ -43,7 +43,7 @@ The script works through its sections in one fixed order, and each prints its ow
 flowchart TB
   subgraph install["Installing"]
     direction LR
-    pre["preflight: network, sudo, Xcode tools, Homebrew"] --> taps["brew update and taps"] --> pkgs["formulae, then casks"] --> globals["npm, uv and .NET globals"] --> extras["Verible and Edge from their publishers"]
+    pre["preflight: network, sudo, Xcode tools, Homebrew"] --> taps["brew update and taps"] --> pkgs["formulae, then casks"] --> globals["npm, uv and .NET globals"] --> extras["Verible, GHDL, MCY and Edge from their publishers"]
   end
   subgraph configure["Configuring"]
     direction LR
@@ -99,7 +99,7 @@ Two detection details are worth knowing because they are where naive "is it inst
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anirbanchakraborty-dev/anirbanchakraborty-dev/output/repo-post-mac-setup-packages-dark.svg"><img alt="Bar chart of what the script installs: the Homebrew formulae and casks by category, counted from the tables below and checked against the Brewfile. The tables below hold every package by name." src="https://raw.githubusercontent.com/anirbanchakraborty-dev/anirbanchakraborty-dev/output/repo-post-mac-setup-packages-light.svg" width="100%"></picture>
 
-### CLI tools (85 formulae)
+### CLI tools (91 formulae)
 
 | Category | Packages |
 |---|---|
@@ -107,7 +107,7 @@ Two detection details are worth knowing because they are where naive "is it inst
 | Version control | `git`, `git-lfs`, `gh`, `git-filter-repo` |
 | Languages and runtimes | `python@3`, `node`, `pnpm`, `r`, `octave`, `gcc`, `go`, `rustup`, `cargo-deny` |
 | Python tooling | `uv` |
-| EDA / hardware design | `icarus-verilog`, `yosys`, `sby`, `verilator`, `sv2v`, `surfer`, `graphviz` |
+| EDA / hardware design | `icarus-verilog`, `yosys`, `sby`, `verilator`, `sv2v`, `surfer`, `nvc`, `icestorm`, `nextpnr-ice40`, `yices2`, `bitwuzla`, `gawk`, `graphviz` |
 | OpenSTA and OpenROAD builds | `bazelisk`, `bison`, `flex`, `swig`, `tcl-tk@8`, `make` |
 | RISC-V toolchain | `riscv64-elf-gcc`, `dtc`, `boost` |
 | Terminal utilities | `tree`, `fzf`, `jq`, `eza`, `zoxide`, `ripgrep`, `coreutils`, `wget`, `curl`, `bat`, `fd`, `htop`, `tlrc`, `dust`, `bottom`, `hyperfine`, `difftastic` |
@@ -121,7 +121,7 @@ Two detection details are worth knowing because they are where naive "is it inst
 | Neovim | `neovim`, `stylua`, `tree-sitter-cli`, `lazygit`, `newsboat`, `imagemagick` |
 | Homebrew TUI | `bbrew` |
 
-`sby` is the SymbiYosys formal-verification front end for Yosys, `surfer` is a waveform viewer, and `tlrc` provides the `tldr` command (the `tldr` formula itself was disabled upstream on 2025-10-24). `poppler` is there for `pdftotext` and friends, `pkgconf` supplies the `pkg-config` command that build scripts use to find C libraries, and `ffmpeg` with `espeak-ng` back an audio narration pipeline. `lilypond` typesets sheet music from a plain-text source file, and `fluid-synth` is a synthesiser that plays MIDI back as audio through a SoundFont, a file of recorded instrument samples. Note that `gcc` is installed but is deliberately not put ahead of the system compiler; see the shell section below. The six OpenSTA and OpenROAD entries are the prerequisites for compiling both programs from source: `bazelisk` launches the Bazel version a project pins, `bison` and `flex` generate parsers and lexers, `swig` generates scripting-language bindings for C and C++ code, `tcl-tk@8` is Tcl/Tk 8.6, and `make` is GNU Make 4.x, which Homebrew installs as `gmake` because macOS ships make 3.81. `bison`, `flex` and `tcl-tk@8` are keg-only, so none of the three is put on `PATH`: macOS ships its own `bison` (2.3) and `flex`, and `tcl-tk@8` is a versioned formula beside the current `tcl-tk`. A build reaches the Homebrew copy through its own flags, the way `llvm` is reached, rather than by replacing the system tool for every other build. `sv2v` converts SystemVerilog to Verilog, because Yosys reads only a small subset of SystemVerilog and a whole core written in it has to be converted first, and `boost` is the collection of C++ libraries that Spike, the RISC-V reference simulator, builds against.
+`sby` is the SymbiYosys formal-verification front end for Yosys, `surfer` is a waveform viewer, `nvc` compiles and simulates VHDL, `nextpnr-ice40` with `icestorm` places, routes and times a design for a Lattice iCE40 FPGA, `yices2` and `bitwuzla` are solvers `sby` can call, `gawk` is GNU awk, which the example scripts of MCY call by name, and `tlrc` provides the `tldr` command (the `tldr` formula itself was disabled upstream on 2025-10-24). `poppler` is there for `pdftotext` and friends, `pkgconf` supplies the `pkg-config` command that build scripts use to find C libraries, and `ffmpeg` with `espeak-ng` back an audio narration pipeline. `lilypond` typesets sheet music from a plain-text source file, and `fluid-synth` is a synthesiser that plays MIDI back as audio through a SoundFont, a file of recorded instrument samples. Note that `gcc` is installed but is deliberately not put ahead of the system compiler; see the shell section below. The six OpenSTA and OpenROAD entries are the prerequisites for compiling both programs from source: `bazelisk` launches the Bazel version a project pins, `bison` and `flex` generate parsers and lexers, `swig` generates scripting-language bindings for C and C++ code, `tcl-tk@8` is Tcl/Tk 8.6, and `make` is GNU Make 4.x, which Homebrew installs as `gmake` because macOS ships make 3.81. `bison`, `flex` and `tcl-tk@8` are keg-only, so none of the three is put on `PATH`: macOS ships its own `bison` (2.3) and `flex`, and `tcl-tk@8` is a versioned formula beside the current `tcl-tk`. A build reaches the Homebrew copy through its own flags, the way `llvm` is reached, rather than by replacing the system tool for every other build. `sv2v` converts SystemVerilog to Verilog, because Yosys reads only a small subset of SystemVerilog and a whole core written in it has to be converted first, and `boost` is the collection of C++ libraries that Spike, the RISC-V reference simulator, builds against.
 
 The language-server block exists for the editor described under [The Editor](#the-editor) rather than for the shell, and a few entries are not obvious. `shellcheck` is listed because `bash-language-server` shells out to it and reports almost nothing when it is absent, which looks like a working server rather than a missing dependency. `dotnet` is here for the SDK, which carries the `dotnet tool` installer the next section uses, not because anything builds C# on this machine. The servers for LaTeX, Markdown and CMake, and the grammar checker, are not here at all: the editor installs those itself through Mason, its own package manager. Two runtimes are deliberately absent from the list: `elixir` and `ruby` each arrive as a runtime dependency of the language server above it, so a bare machine gets both without being asked, and Homebrew does not mark a dependency as installed on request.
 
@@ -166,12 +166,26 @@ Finally, the script **reports every third-party tap on the machine that it does 
 
 Six globals are installed through other package managers. Three come from `npm install -g`: a schematic renderer for Yosys JSON netlists, an MDX language server, and a PHP language server. Two come from `uv tool install`: Whisper speech recognition ported to Apple's MLX so it transcribes on the Mac's own GPU, and the Python debug adapter, which is a global tool rather than a project dependency because the adapter runs out of its own environment while the program being debugged runs under the project interpreter. One comes from `dotnet tool install -g`: a C# language server, which has no Homebrew formula and lands in `~/.dotnet/tools` rather than on the ordinary path. All six are skipped when already present, and all degrade gracefully — if `npm`, `uv` or `dotnet` is missing, the step warns, records the item in the failure summary, and continues.
 
-Two packages are installed straight from the publisher rather than through Homebrew, both gated behind `--skip-extras`.
+Four packages are installed straight from the publisher rather than through Homebrew, all gated behind `--skip-extras`.
 
 <details>
 <summary>Verible</summary>
 
 **Verible** is a SystemVerilog parser, linter and formatter, and it is here because it has no working Homebrew source at all — not in `homebrew/core`, and the only tap that ever carried it is the dead one described above. Pinning an older Homebrew or hand-patching the formula would both be undone by the next `brew update`, so the script takes the project's own release instead: it asks the GitHub releases API for the latest tag and its `*macOS.tar.gz` asset, unpacks it, and copies the binaries into `~/.local/bin` with `install -m 0755`. No `sudo` is needed, which is why that destination rather than `/usr/local/bin`, and `~/.local/bin` is added to `PATH` in the managed shell block. Removing the old Homebrew build and untapping the dead tap happen in the same step, both idempotent. The helper behind it, `install_binaries_from_tarball`, mirrors the `.pkg` helper's contract exactly: matching version strings skip, differing ones reinstall, and on an `arm64` host the installed binary is read back with `lipo -archs` and a non-native build is warned about and recorded as a failure. On the reference machine the official tarball turned out to be roughly eighteen months newer than the build the tap had pinned.
+
+</details>
+
+<details>
+<summary>GHDL</summary>
+
+**GHDL** compiles and simulates VHDL. Homebrew disabled its cask on 2026-09-01 because the binary fails the Gatekeeper check, since it is signed ad hoc rather than with an Apple Developer ID. The script therefore takes the project's own release from the GitHub releases API, checks the archive against the SHA-256 GitHub publishes for it, and changes no security setting. The whole tree is kept in `~/.local/share/ghdl`, because `ghdl` looks for its VHDL libraries beside its own binary, and a small launcher goes into `~/.local/bin`. The project publishes a build for Apple Silicon only, so an Intel Mac skips this step.
+
+</details>
+
+<details>
+<summary>MCY</summary>
+
+**MCY** is the mutation coverage tool for Yosys: it plants small faults in a design and reports which of them the tests miss. It is not in Homebrew and publishes no release, so the script installs it from source at the one commit it was tested with, into `~/.local/share/mcy`, with `mcy` and `mcy-dash` in `~/.local/bin`. It needs `uv`, and the step is recorded as a failure when `uv` is missing.
 
 </details>
 
@@ -303,7 +317,7 @@ Post-Mac-Setup/
   p10k.zsh       Powerlevel10k prompt settings, copied to ~/.p10k.zsh when absent
 ```
 
-Package lists are plain Bash arrays named `TAPS`, `FORMULAE`, `CASKS`, and `ON_DEMAND`, the last of which the script declares and never installs from. Adding or removing a package means editing an array, and nothing else. The exception is the direct downloads, which are a few lines each in the extras section rather than an array entry, because each one needs its own way of finding the current version.
+Package lists are plain Bash arrays named `TAPS`, `FORMULAE`, `CASKS`, and `ON_DEMAND`, the last of which the script declares and never installs from. Adding or removing a package means editing an array, and nothing else. The exception is the direct downloads, which are a few lines each in the extras section rather than an array entry, because each one needs its own way of finding the current version, or in the case of MCY a commit to pin.
 
 ## License and Forking
 
